@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carta de Navidad para Wilma</title>
+<style>
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(to bottom, #2e3a59, #4b6cb7);
+    font-family: 'Georgia', serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+    padding: 15px;
+    box-sizing: border-box;
+    overflow-x: hidden;
+}
+.caja, .carta {
+    background: rgba(255, 255, 255, 0.15);
+    padding: 32px;
+    border-radius: 24px;
+    max-width: 780px;
+    width: 100%;
+    text-align: center;
+    backdrop-filter: blur(7px);
+    box-shadow: 0 0 45px rgba(0,0,0,0.7);
+}
+h1, h2 {
+    color: #ffd1dc;
+    text-shadow: 1px 1px 2px #000;
+}
+h1 { margin-bottom: 22px; font-size: clamp(1.7rem, 4vw, 2.3rem); }
+h2 { margin-bottom: 20px; font-size: clamp(1.5rem, 3.8vw, 2rem); }
+button {
+    padding: 12px 28px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 25px;
+    background: #ff99aa;
+    color: #fff;
+    cursor: pointer;
+    margin: 8px;
+    transition: 0.3s;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+}
+button:hover { background: #ffb3c6; transform: scale(1.05); }
+#texto {
+    font-size: clamp(1rem, 3.8vw, 1.15rem);
+    line-height: 1.9;
+    white-space: pre-line;
+    color: #fff;
+    text-shadow:
+        -1px -1px 0 #000,
+         1px -1px 0 #000,
+        -1px  1px 0 #000,
+         1px  1px 0 #000;
+}
+footer {
+    margin-top: 28px;
+    font-size: clamp(0.9rem, 3.5vw, 1rem);
+    opacity: 0.9;
+    text-shadow: 1px 1px 2px #000;
+}
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 100;
+}
+</style>
+</head>
+<body>
+
+<canvas id="particulas"></canvas>
+
+<div class="caja" id="juego">
+    <h2>Responde la pregunta para abrir tu carta 🎄💌</h2>
+    <div id="pregunta"></div>
+    <div id="respuestas"></div>
+    <div id="mensaje" style="color: #ffb3b3; margin-top:10px;"></div>
+</div>
+
+<div class="carta" id="carta" style="display:none;">
+    <h1>Hola Wilma 💖</h1>
+    <div id="texto"></div>
+    <footer id="firma" style="display:none;">
+        Con cariño,<br>
+        Leo
+    </footer>
+</div>
+
+<audio id="musica" loop>
+    <source src="musica.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+/* --- Juego básico de bioquímica/farmacia --- */
+const preguntas = [
+    { texto: "¿Qué macromolécula forma las enzimas?", opciones:{a:"Carbohidratos",b:"Proteínas",c:"Lípidos"}, correcta:"b" },
+    { texto: "El pH de la sangre es aproximadamente:", opciones:{a:"7.4",b:"6.8",c:"8.5"}, correcta:"a" }
+];
+
+let indice = 0;
+const preguntaEl = document.getElementById("pregunta");
+const respuestasEl = document.getElementById("respuestas");
+const mensajeEl = document.getElementById("mensaje");
+const carta = document.getElementById("carta");
+const juego = document.getElementById("juego");
+const musica = document.getElementById("musica");
+const textoElemento = document.getElementById("texto");
+const firma = document.getElementById("firma");
+let musicaIniciada = false;
+
+function mostrarPregunta() {
+    mensajeEl.textContent = "";
+    const p = preguntas[indice];
+    preguntaEl.textContent = p.texto;
+    respuestasEl.innerHTML = "";
+    for(const key in p.opciones){
+        const btn = document.createElement("button");
+        btn.textContent = key + ") " + p.opciones[key];
+        btn.onclick = () => verificar(key);
+        respuestasEl.appendChild(btn);
+    }
+}
+
+function verificar(respuesta){
+    if(!musicaIniciada){ 
+        musica.play();  // Música empieza con el primer botón
+        musicaIniciada=true; 
+    }
+    const correcta = preguntas[indice].correcta;
+    if(respuesta===correcta){
+        indice++;
+        if(indice<preguntas.length){ mostrarPregunta(); }
+        else{
+            juego.style.display="none";
+            carta.style.display="block";
+            escribirTexto();
+        }
+    }else{ mensajeEl.textContent="¡Inténtalo de nuevo!"; }
+}
+
+/* --- Carta larga con deseos de Navidad --- */
+let i=0;
+const mensajeCarta = `
+
+¡Feliz Navidad! 🎄✨
+
+Aunque nuestra historia tuvo un descanso, me alegra mucho
+que sigamos en contacto y que podamos conocernos mejor.
+
+Deseo que esta Navidad te traiga alegría, risas y momentos
+inolvidables junto a tus seres queridos.
+
+Que la magia de estas fiestas llene tu corazón
+de paz y esperanza para el próximo año.
+
+Espero que esta carta y la música que acompaña
+te hagan sonreír y sentirte especial en estas fechas.
+
+Me emociona pensar en todo lo que podemos compartir
+y en cómo podemos acercarnos más mientras nos conocemos mejor.
+
+Con todo mi cariño,
+Leo
+`;
+
+function escribirTexto(){
+    if(i<mensajeCarta.length){
+        textoElemento.innerHTML += mensajeCarta.charAt(i);
+        i++;
+        setTimeout(escribirTexto,80);
+    }else{ firma.style.display="block"; }
+}
+
+mostrarPregunta();
+
+/* --- Efecto visual: partículas flotantes --- */
+const canvas = document.getElementById('particulas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const num = 80;
+const particles = [];
+for(let i=0;i<num;i++){ 
+    particles.push({
+        x: Math.random()*canvas.width,
+        y: Math.random()*canvas.height,
+        radius: Math.random()*3+1,
+        speedX: Math.random()*1-0.5,
+        speedY: Math.random()*1+0.5
+    }); 
+}
+
+function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle='white';
+    ctx.beginPath();
+    for(const p of particles){
+        ctx.moveTo(p.x,p.y);
+        ctx.arc(p.x,p.y,p.radius,0,Math.PI*2);
+    }
+    ctx.fill();
+    update();
+    requestAnimationFrame(draw);
+}
+
+function update(){
+    for(const p of particles){
+        p.x += p.speedX;
+        p.y += p.speedY;
+        if(p.y>canvas.height){ p.y=0; p.x=Math.random()*canvas.width; }
+        if(p.x>canvas.width){ p.x=0; }
+        if(p.x<0){ p.x=canvas.width; }
+    }
+}
+
+draw();
+window.addEventListener('resize',()=>{ canvas.width=window.innerWidth; canvas.height=window.innerHeight; });
+</script>
+
+</body>
+</html>
